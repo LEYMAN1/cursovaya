@@ -1,0 +1,45 @@
+# Секреты и настройки окружения
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+
+# Java
+*.class
+*.jar
+*.war
+target/
+out/
+.gradle/
+
+# Node.js
+node_modules/
+
+# IDE и редакторы
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
