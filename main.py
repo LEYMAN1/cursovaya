@@ -298,6 +298,7 @@ class CommandEditDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Команда")
         self.setMinimumWidth(420)
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         self.cmd = cmd
 
         self.name_edit = QLineEdit()
@@ -401,6 +402,7 @@ class ManagerDialog(QDialog):
         self.settings = settings
         self.setWindowTitle("Команды помощника")
         self.setMinimumSize(520, 360)
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
 
         self.list = QListWidget()
         add = QPushButton("Добавить")
@@ -485,7 +487,7 @@ class RunnerDialog(QDialog):
         run.setDefault(True)
         run.clicked.connect(self.run)
         manage = QPushButton("Управление командами…")
-        manage.clicked.connect(ctrl.show_manager)
+        manage.clicked.connect(lambda: ctrl.show_manager(self))
 
         lay = QVBoxLayout(self)
         lay.addWidget(self.search)
@@ -577,7 +579,7 @@ class Controller:
             for c in self.settings.commands:
                 quick.addAction(c.name, lambda c=c: self.run_command(c))
 
-        m.addAction("Управление командами…", self.show_manager)
+        m.addAction("Управление командами…", lambda: self.show_manager())
         m.addSeparator()
         m.addAction("Сменить изображение…", self.change_image)
         m.addAction("Сбросить изображение", self.reset_image)
@@ -600,15 +602,15 @@ class Controller:
         self.runner.raise_()
         self.runner.activateWindow()
 
-    def show_manager(self):
-        self.manager = ManagerDialog(self.settings)
+    def show_manager(self, parent=None):
+        self.manager = ManagerDialog(self.settings, parent)
         self.manager.exec_()
         if self.runner:
             self.runner.refresh()
 
     def change_image(self):
         path, _ = QFileDialog.getOpenFileName(
-            None, "Выберите изображение персонажа", "",
+            self.window, "Выберите изображение персонажа", "",
             "Изображения (*.png *.jpg *.jpeg *.bmp *.gif *.webp)")
         if not path:
             return
@@ -617,7 +619,7 @@ class Controller:
             self.settings.save()
             self.tray.setIcon(QIcon(QPixmap(path)))
         else:
-            QMessageBox.warning(None, "Ошибка", "Не удалось загрузить изображение.")
+            QMessageBox.warning(self.window, "Ошибка", "Не удалось загрузить изображение.")
 
     def reset_image(self):
         self.settings.image_path = ""
