@@ -539,10 +539,8 @@ class Controller:
 
     # --- трей
     def make_tray(self):
-        icon = QIcon(default_character(128)) if not self.settings.image_path \
-            else QIcon(QPixmap(self.settings.image_path))
-        if icon.isNull():
-            icon = QIcon(default_character(128))
+        icon = self.current_icon()
+        self.app.setWindowIcon(icon)
         self.tray = QSystemTrayIcon(icon, self.app)
         self.tray.setToolTip(APP_NAME)
         # меню храним в атрибуте, иначе его удалит сборщик мусора -> вылет
@@ -553,6 +551,19 @@ class Controller:
         self.tray.setContextMenu(self.tray_menu)
         self.tray.activated.connect(self.on_tray)
         self.tray.show()
+
+    def current_icon(self) -> QIcon:
+        """Иконка по выбранному изображению (или по умолчанию)."""
+        if self.settings.image_path:
+            pm = QPixmap(self.settings.image_path)
+            if not pm.isNull():
+                return QIcon(pm)
+        return QIcon(default_character(128))
+
+    def update_icons(self):
+        icon = self.current_icon()
+        self.app.setWindowIcon(icon)   # заголовки всех окон и диалогов
+        self.tray.setIcon(icon)
 
     def on_tray(self, reason):
         if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
@@ -617,15 +628,15 @@ class Controller:
         if self.window.load_image(path):
             self.settings.image_path = path
             self.settings.save()
-            self.tray.setIcon(QIcon(QPixmap(path)))
+            self.update_icons()
         else:
             QMessageBox.warning(self.window, "Ошибка", "Не удалось загрузить изображение.")
 
     def reset_image(self):
         self.settings.image_path = ""
         self.window.load_image("")
-        self.tray.setIcon(QIcon(default_character(128)))
         self.settings.save()
+        self.update_icons()
 
     def run_command(self, cmd: Command, parent=None):
         if cmd.type == CMD_SHUTDOWN:
