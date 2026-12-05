@@ -1,0 +1,17 @@
+{
+  "image_path": "",
+  "size": 230,
+  "pos": [
+    2215,
+    566
+  ],
+  "commands": [
+    {
+      "name": "11",
+      "type": "shutdown",
+      "path": "",
+      "delay": 30,
+      "id": "1256dcbd948645f783a5deb00ee662ff"
+    }
+  ]
+}
